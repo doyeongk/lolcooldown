@@ -324,6 +324,7 @@ async function main(): Promise<void> {
     console.log("\nErrors:");
     errors.forEach((e) => console.log(`  - ${e}`));
   }
+  if (errorCount > championList.length * 0.05) process.exitCode = 1;
 
   // Print summary stats
   const [championCount, abilityCount, skinCount] = await Promise.all([

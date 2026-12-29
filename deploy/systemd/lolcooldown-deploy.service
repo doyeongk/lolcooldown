@@ -3,4 +3,7 @@ Description=Deploy lolcooldown when GitHub's main moves (DOS-487)
 
 [Service]
 Type=oneshot
+# Runs every minute: keep the script's own lines and failures, drop systemd's "Starting" and "Finished"
+SyslogLevel=notice
+LogLevelMax=notice
 ExecStart=%h/Code/lolcooldown/scripts/autodeploy.sh

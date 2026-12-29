@@ -79,15 +79,22 @@ function reducer(s: State, a: Action): State {
   }
 }
 
-async function fetchAbilities(score: number, after?: GameAbility): Promise<GameAbility[]> {
+async function fetchAbilities(score: number, after?: GameAbility, tries = 10): Promise<GameAbility[]> {
   const params = new URLSearchParams({ score: String(score), count: String(BUFFER) })
   if (after) {
     params.set('after', String(after.ability.id))
     params.set('afterCooldown', String(after.cooldown))
   }
-  const res = await fetch(`/api/game/random?${params}`)
-  if (!res.ok) throw new Error(`Failed to fetch abilities: ${res.status}`)
-  return (await res.json()).abilities
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(`/api/game/random?${params}`, { signal: AbortSignal.timeout(8000) })
+      if (!res.ok) throw new Error(`Failed to fetch abilities: ${res.status}`)
+      return (await res.json()).abilities
+    } catch (error) {
+      if (attempt === tries) throw error
+      await new Promise((resolve) => setTimeout(resolve, Math.min(500 * 2 ** attempt, 8000)))
+    }
+  }
 }
 
 function readBest(): number {
@@ -157,7 +164,7 @@ export function CooldownClash() {
   }, [s.status])
 
   const restart = useCallback(async () => {
-    const chain = nextChain ?? (await fetchAbilities(0).catch(() => null))
+    const chain = nextChain ?? (await fetchAbilities(0, undefined, 2).catch(() => null))
     if (!chain) return
     setNextChain(null)
     dispatch({ type: 'start', chain, best: readBest() })

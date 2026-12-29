@@ -56,9 +56,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U lolcd -d lolcooldown"]
-      interval: 5s
+      interval: 60s
       timeout: 5s
-      retries: 5
+      retries: 2
+      start_period: 60s
+      start_interval: 2s
     networks:
       - lolcooldown
 
