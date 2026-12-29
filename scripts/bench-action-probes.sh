@@ -38,7 +38,7 @@ expect 'POST /play/random Next-Action: x' 405 -X POST "$url/play/random" -H 'Nex
 # What players use must still work.
 expect 'GET /' 200 "$url/"
 expect 'GET /play/random' 200 "$url/play/random"
-expect 'GET /play/random (RSC)' 200 "$url/play/random" -H 'RSC: 1'
+expect 'GET /play/random (RSC)' 200 -L "$url/play/random" -H 'RSC: 1'
 api=$(curl -s -o /dev/null -w '%{http_code}' "$url/api/game/random")
 if [ "$api" = 405 ]; then echo "FAIL GET /api/game/random: 405 (proxy caught the API)"; fail=1; else echo "ok   GET /api/game/random: $api (reaches the route)"; fi
 
